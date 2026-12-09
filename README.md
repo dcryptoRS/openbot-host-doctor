@@ -28,7 +28,7 @@ Ejemplo de salida:
 ```text
 == Arranque y aislamiento (sandbox) ==
 [FALLO] AppArmor restringe los espacios de nombres y falta el perfil de OpenBot
-  arreglo: sudo install -m 0644 /tmp/.mount_OpenB*/resources/linux/openbot.apparmor /etc/apparmor.d/openbot && sudo systemctl reload apparmor
+  arreglo: sudo install -m 0644 "$(ls /tmp/.mount_OpenB*/resources/linux/openbot.apparmor | head -n1)" /etc/apparmor.d/openbot && sudo systemctl reload apparmor
 [OK]    bubblewrap funciona (caja aislada de prueba creada)
 == Resumen ==
 17 correctos · 1 avisos · 1 fallos

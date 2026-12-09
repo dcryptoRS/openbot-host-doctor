@@ -9,7 +9,7 @@ Cada apartado tiene: **qué significa**, **arreglo** y **cómo comprobarlo**. Lo
 **Arreglo.** Con OpenBot abierto, el perfil está dentro de la AppImage montada:
 
 ```bash
-sudo install -m 0644 /tmp/.mount_OpenB*/resources/linux/openbot.apparmor /etc/apparmor.d/openbot
+sudo install -m 0644 "$(ls /tmp/.mount_OpenB*/resources/linux/openbot.apparmor | head -n1)" /etc/apparmor.d/openbot
 sudo systemctl reload apparmor
 ```
 
@@ -20,6 +20,8 @@ Con OpenBot cerrado, extráelo primero:
 sudo install -m 0644 squashfs-root/resources/linux/openbot.apparmor /etc/apparmor.d/openbot
 sudo systemctl reload apparmor && rm -rf squashfs-root
 ```
+
+Si tienes abiertas varias versiones, hay varias carpetas `/tmp/.mount_OpenB*`. Por eso el comando se queda con la primera: si el patrón encuentra varias, `install` falla con «el objetivo no es un directorio».
 
 **Comprobar.** `sudo aa-status | grep openbot` muestra el perfil. Después, OpenBot arranca sin `--no-sandbox`.
 

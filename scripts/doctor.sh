@@ -89,7 +89,7 @@ if [ "$restr" = "1" ]; then
   if [ -f /etc/apparmor.d/openbot ]; then
     OK "AppArmor restringe los espacios de nombres y el perfil /etc/apparmor.d/openbot está instalado"
   else
-    FALLO "AppArmor restringe los espacios de nombres y falta el perfil de OpenBot" "con OpenBot abierto: sudo install -m 0644 /tmp/.mount_OpenB*/resources/linux/openbot.apparmor /etc/apparmor.d/openbot && sudo systemctl reload apparmor"
+    FALLO "AppArmor restringe los espacios de nombres y falta el perfil de OpenBot" 'con OpenBot abierto: sudo install -m 0644 "$(ls /tmp/.mount_OpenB*/resources/linux/openbot.apparmor | head -n1)" /etc/apparmor.d/openbot && sudo systemctl reload apparmor'
   fi
   # El lanzador de la AppImage hace esta misma prueba y, si falla, añade --no-sandbox sin avisar.
   if [ ! -f /etc/apparmor.d/openbot ] && tiene unshare && ! unshare -Ur true >/dev/null 2>&1; then
