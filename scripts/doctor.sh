@@ -89,7 +89,13 @@ if [ "$restr" = "1" ]; then
   if [ -f /etc/apparmor.d/openbot ]; then
     OK "AppArmor restringe los espacios de nombres y el perfil /etc/apparmor.d/openbot está instalado"
   else
-    FALLO "AppArmor restringe los espacios de nombres y falta el perfil de OpenBot" 'con OpenBot abierto: sudo install -m 0644 "$(ls /tmp/.mount_OpenB*/resources/linux/openbot.apparmor | head -n1)" /etc/apparmor.d/openbot && sudo systemctl reload apparmor'
+    if [ -n "${ultima:-}" ]; then
+      # Se extrae de TU AppImage a una carpeta privada (mktemp -d). Nunca de /tmp/.mount_*:
+      # cualquier usuario puede crear ahí una carpeta con un perfil falso.
+      FALLO "AppArmor restringe los espacios de nombres y falta el perfil de OpenBot" "D=\$(mktemp -d) && (cd \"\$D\" && \"$ultima\" --appimage-extract resources/linux/openbot.apparmor >/dev/null) && sudo install -m 0644 \"\$D/squashfs-root/resources/linux/openbot.apparmor\" /etc/apparmor.d/openbot && sudo systemctl reload apparmor; rm -rf \"\$D\""
+    else
+      FALLO "AppArmor restringe los espacios de nombres y falta el perfil de OpenBot" "extrae resources/linux/openbot.apparmor de tu AppImage con --appimage-extract en una carpeta de mktemp -d e instálalo en /etc/apparmor.d/openbot"
+    fi
   fi
   # El lanzador de la AppImage hace esta misma prueba y, si falla, añade --no-sandbox sin avisar.
   if [ ! -f /etc/apparmor.d/openbot ] && tiene unshare && ! unshare -Ur true >/dev/null 2>&1; then

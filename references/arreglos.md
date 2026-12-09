@@ -6,22 +6,17 @@ Cada apartado tiene: **qué significa**, **arreglo** y **cómo comprobarlo**. Lo
 
 **Qué significa.** En Ubuntu 23.10 o posterior y en Debian 13, AppArmor bloquea los *user namespaces* sin privilegios, y el aislamiento de Electron depende de ellos. La documentación dice que OpenBot se cierra al arrancar. Sin embargo, el lanzador de la AppImage (`AppRun`) prueba `unshare -Ur true` y, si falla, **añade `--no-sandbox` sin avisar**. Lo normal, por tanto, es que OpenBot funcione aparentemente bien, pero sin protección.
 
-**Arreglo.** Con OpenBot abierto, el perfil está dentro de la AppImage montada:
+**Arreglo.** Extrae el perfil de **tu propia** AppImage a una carpeta privada e instálalo:
 
 ```bash
-sudo install -m 0644 "$(ls /tmp/.mount_OpenB*/resources/linux/openbot.apparmor | head -n1)" /etc/apparmor.d/openbot
+D=$(mktemp -d)
+(cd "$D" && ~/Applications/OpenBot-*.AppImage --appimage-extract resources/linux/openbot.apparmor >/dev/null)
+sudo install -m 0644 "$D/squashfs-root/resources/linux/openbot.apparmor" /etc/apparmor.d/openbot
 sudo systemctl reload apparmor
+rm -rf "$D"
 ```
 
-Con OpenBot cerrado, extráelo primero:
-
-```bash
-./OpenBot-*.AppImage --appimage-extract 'resources/linux/openbot.apparmor'
-sudo install -m 0644 squashfs-root/resources/linux/openbot.apparmor /etc/apparmor.d/openbot
-sudo systemctl reload apparmor && rm -rf squashfs-root
-```
-
-Si tienes abiertas varias versiones, hay varias carpetas `/tmp/.mount_OpenB*`. Por eso el comando se queda con la primera: si el patrón encuentra varias, `install` falla con «el objetivo no es un directorio».
+No copies el perfil de `/tmp/.mount_OpenB*` con un patrón. En `/tmp` puede escribir cualquier usuario, así que alguien podría dejar una carpeta con un perfil falso que el patrón elija antes que la buena, y `sudo` la instalaría. Además, con varias versiones abiertas el patrón encuentra varias carpetas e `install` falla con «el objetivo no es un directorio».
 
 **Comprobar.** `sudo aa-status | grep openbot` muestra el perfil. Después, OpenBot arranca sin `--no-sandbox`.
 
