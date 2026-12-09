@@ -4,7 +4,7 @@ Cada apartado tiene: **qué significa**, **arreglo** y **cómo comprobarlo**. Lo
 
 ## AppArmor restringe los espacios de nombres y falta el perfil
 
-**Qué significa.** En Ubuntu 23.10 o posterior y en Debian 13, AppArmor bloquea los *user namespaces* sin privilegios. El aislamiento de Electron depende de ellos, así que OpenBot se cierra al arrancar, o alguien lo arrancó con `--no-sandbox` para esquivarlo.
+**Qué significa.** En Ubuntu 23.10 o posterior y en Debian 13, AppArmor bloquea los *user namespaces* sin privilegios, y el aislamiento de Electron depende de ellos. La documentación dice que OpenBot se cierra al arrancar. Sin embargo, el lanzador de la AppImage (`AppRun`) prueba `unshare -Ur true` y, si falla, **añade `--no-sandbox` sin avisar**. Lo normal, por tanto, es que OpenBot funcione aparentemente bien, pero sin protección.
 
 **Arreglo.** Con OpenBot abierto, el perfil está dentro de la AppImage montada:
 

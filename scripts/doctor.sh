@@ -91,6 +91,10 @@ if [ "$restr" = "1" ]; then
   else
     FALLO "AppArmor restringe los espacios de nombres y falta el perfil de OpenBot" "con OpenBot abierto: sudo install -m 0644 /tmp/.mount_OpenB*/resources/linux/openbot.apparmor /etc/apparmor.d/openbot && sudo systemctl reload apparmor"
   fi
+  # El lanzador de la AppImage hace esta misma prueba y, si falla, añade --no-sandbox sin avisar.
+  if tiene unshare && ! unshare -Ur true >/dev/null 2>&1; then
+    AVISO "unshare -Ur falla para tu usuario: el lanzador de la AppImage arrancará OpenBot con --no-sandbox sin avisar" "instala el perfil de AppArmor y ejecuta OpenBot desde una ruta que el perfil cubra"
+  fi
   # El perfil oficial solo se aplica a estas rutas. En sistemas en español la carpeta es
   # ~/Descargas, que NO está en la lista: la AppImage hay que moverla (o editar el perfil).
   if [ -n "${ultima:-}" ]; then
